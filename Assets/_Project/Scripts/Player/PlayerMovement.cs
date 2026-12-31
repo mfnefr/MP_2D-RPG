@@ -26,7 +26,10 @@ public class PlayerMovement : MonoBehaviour
             InventoryManager.Instance.isInventoryOpen ||
             DialogueManager.Instance.isDialoguePlaying)
         {
-            StopMovement();
+            if (_isMoving)
+            {
+                StopMovement();
+            }
             return;
         }
 
