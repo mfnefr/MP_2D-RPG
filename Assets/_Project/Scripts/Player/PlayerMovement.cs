@@ -3,42 +3,72 @@ using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour
 {
-    [SerializeField] private float _moveSpeed = 10f;
-    private Vector3 _targetPos;
+    [SerializeField] private float _moveSpeed = 5f;
+    [SerializeField] private PlayerAnimator _playerAnimator;
+
     private Rigidbody2D _rb;
-    public bool isMoving = false;
-    
-    void Start()
+    private Vector2 _targetPos;
+    private bool _isMoving;
+
+    private void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
+
+        if (_playerAnimator == null)
+        {
+            _playerAnimator = GetComponent<PlayerAnimator>();
+        }
     }
 
-    void Update()
+    private void Update()
     {
-        if(CombatManager.Instance.isCombatActive || InventoryManager.Instance.isInventoryOpen || DialogueManager.Instance.isDialoguePlaying) return;
+        if (CombatManager.Instance.isCombatActive ||
+            InventoryManager.Instance.isInventoryOpen ||
+            DialogueManager.Instance.isDialoguePlaying)
+        {
+            StopMovement();
+            return;
+        }
+
+        HandleInput();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!_isMoving) return;
 
         Move();
     }
 
-    private void Move()
+    private void HandleInput()
     {
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             Vector2 mousePos = Mouse.current.position.ReadValue();
             Vector3 worldPos = Camera.main.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, 10f));
-            _targetPos = worldPos;
-            isMoving = true;
+            _targetPos = new Vector2(worldPos.x, worldPos.y);
+            _isMoving = true;
+        }
+    }
+
+    private void Move()
+    {
+        if (Vector2.Distance(_rb.position, _targetPos) < 0.1f)
+        {
+            StopMovement();
+            return;
         }
 
-        if (isMoving && Vector3.Distance(transform.position, _targetPos) < 0.1f)
-        {
-            isMoving = false;
-        }
+        Vector2 direction = (_targetPos - _rb.position).normalized;
+        _playerAnimator.UpdateAnimation(direction);
 
-        if (isMoving)
-        {
-            Vector3 newPos = Vector2.MoveTowards(_rb.position, _targetPos, _moveSpeed * Time.deltaTime);
-            _rb.MovePosition(newPos);
-        }
+        Vector2 newPos = Vector2.MoveTowards(_rb.position, _targetPos, _moveSpeed * Time.fixedDeltaTime);
+        _rb.MovePosition(newPos);
+    }
+
+    private void StopMovement()
+    {
+        _isMoving = false;
+        _playerAnimator.UpdateAnimation(Vector2.zero); 
     }
 }
