@@ -7,6 +7,7 @@ public abstract class CombatUnit : MonoBehaviour
     [Header("General")]
     private Vector3 _startPos;
     protected Rigidbody2D _rb;
+    private UnitAnimator _unitAnimator;
 
     [Header("UI")]
     public HealthBar healthBar;
@@ -22,6 +23,7 @@ public abstract class CombatUnit : MonoBehaviour
     protected virtual void Start()
     {
         _rb = GetComponent<Rigidbody2D>();
+        _unitAnimator = GetComponent<UnitAnimator>();
         _startPos = _rb.position;
         currentHealth = maxHealth;
 
@@ -61,11 +63,16 @@ public abstract class CombatUnit : MonoBehaviour
         
         while(Vector2.Distance(_rb.position, targetPos) > 0.5f)
         {
+            Vector2 direction = (targetPos - _rb.position).normalized;
+            _unitAnimator?.UpdateAnimation(direction);
+
             Vector2 newPos = Vector2.MoveTowards(_rb.position, targetPos, moveDistance * Time.fixedDeltaTime);
             _rb.MovePosition(newPos);
 
             yield return new WaitForFixedUpdate();
         }
+
+        _unitAnimator?.UpdateAnimation(Vector2.zero);
 
         int damage = RollDamage();
         target.TakeDamage(damage);

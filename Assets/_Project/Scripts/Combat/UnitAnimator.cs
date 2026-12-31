@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerAnimator : MonoBehaviour
+public class UnitAnimator : MonoBehaviour
 {
     [SerializeField] private Animator _animator;
 

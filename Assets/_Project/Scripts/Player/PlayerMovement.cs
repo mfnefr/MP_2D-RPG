@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed = 5f;
-    [SerializeField] private PlayerAnimator _playerAnimator;
+    [SerializeField] private UnitAnimator _playerAnimator;
 
     private Rigidbody2D _rb;
     private Vector2 _targetPos;
@@ -16,7 +16,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (_playerAnimator == null)
         {
-            _playerAnimator = GetComponent<PlayerAnimator>();
+            _playerAnimator = GetComponent<UnitAnimator>();
         }
     }
 
