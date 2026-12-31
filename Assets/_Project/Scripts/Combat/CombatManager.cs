@@ -117,6 +117,9 @@ public class CombatManager : MonoBehaviour
         combatPanel.SetActive(isCombatActive);
         DisableCombatSlots();
 
+        if (currentPlayer.healthBar != null) currentPlayer.healthBar.Show();
+        if (currentEnemy.healthBar != null) currentEnemy.healthBar.Show();
+
         currentPlayer.transform.position = currentPlayer.transform.position;
         _cameraController.ZoomOut();
 
@@ -129,6 +132,9 @@ public class CombatManager : MonoBehaviour
         isCombatActive = false;
         combatPanel.SetActive(isCombatActive);
         _cameraController.ZoomIn();
+
+        if(currentPlayer.healthBar != null && currentPlayer != null) currentPlayer.healthBar.Hide();
+        if(currentEnemy.healthBar != null) currentEnemy.healthBar.Hide();
     }
 
     private void SetSlotsForCombat()

@@ -9,7 +9,7 @@ public abstract class CombatUnit : MonoBehaviour
     protected Rigidbody2D _rb;
 
     [Header("UI")]
-    public GameObject healthBar;
+    public HealthBar healthBar;
 
     [Header("Stats")]
     public UnitStats _stats;
@@ -24,10 +24,36 @@ public abstract class CombatUnit : MonoBehaviour
         _rb = GetComponent<Rigidbody2D>();
         _startPos = _rb.position;
         currentHealth = maxHealth;
+
+        if(healthBar != null)
+        {
+            healthBar.SetMaxHealth(maxHealth);
+            healthBar.Hide();
+        }
     }
 
     public int RollInitiative() => DiceRoller.RollD20();
     public abstract int RollDamage();
+
+    public void TakeDamage(int amount)
+    {
+        currentHealth = Mathf.Max(currentHealth - amount, 0);
+
+        if(healthBar != null)
+        {
+            healthBar.SetHealth(currentHealth);
+        }
+    }
+
+    public void Heal(int amount)
+    {
+        currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
+
+        if(healthBar != null)
+        {
+            healthBar.SetHealth(currentHealth);
+        }
+    }
 
     public IEnumerator AttackSequence(CombatUnit target, System.Action onSequenceComplete)
     {
@@ -42,8 +68,9 @@ public abstract class CombatUnit : MonoBehaviour
         }
 
         int damage = RollDamage();
-        target.currentHealth -= damage;
+        target.TakeDamage(damage);
         Debug.Log($"{gameObject.name} attacked {target.gameObject.name} for {damage} damage!");
+        Debug.Log($"{gameObject.name} current health: {currentHealth}");
 
         yield return new WaitForSeconds(0.5f);
 
